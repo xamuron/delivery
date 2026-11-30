@@ -1,5 +1,14 @@
 package microarch.delivery.core.domain.model.courier;
 
+import jakarta.persistence.AttributeOverride;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 import libs.ddd.Aggregate;
 import libs.errs.Error;
 import libs.errs.GeneralErrors;
@@ -15,14 +24,28 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+@Entity
+@Table(name = "couriers")
 @Getter
 public class Courier extends Aggregate<UUID> {
+
     private String name;
+
+    @Embedded
     private Location location;
+
+    @Embedded
+    @AttributeOverride(
+            name = "value",
+            column = @Column(name = "max_volume")
+    )
     private Volume maxVolume;
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @JoinColumn(name = "courier_id", nullable = false)
     private final List<Assignment> assignments = new ArrayList<>();
 
-    private Courier() {
+    protected Courier() {
     }
 
     private Courier(String name, Location location) {
