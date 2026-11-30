@@ -1,6 +1,5 @@
 package microarch.delivery.adapters.out.postgres;
 
-import jakarta.persistence.EntityManager;
 import microarch.delivery.core.domain.model.kernel.Location;
 import microarch.delivery.core.domain.model.kernel.Volume;
 import microarch.delivery.core.domain.model.order.Order;
@@ -9,21 +8,16 @@ import microarch.delivery.core.ports.OrderRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
-@Transactional
 public class OrderRepositoryIntegrationTest extends PostgresIntegrationTestBase {
 
     @Autowired
     OrderRepository repository;
-
-    @Autowired
-    EntityManager entityManager;
 
     @Test
     void canAddOrder() {
@@ -35,8 +29,6 @@ public class OrderRepositoryIntegrationTest extends PostgresIntegrationTestBase 
 
         // Act
         repository.save(order);
-        entityManager.flush();
-        entityManager.clear();
         var loaded = repository.findById(order.getId());
 
         // Assert
@@ -62,8 +54,6 @@ public class OrderRepositoryIntegrationTest extends PostgresIntegrationTestBase 
         repository.save(assignedOrder);
         repository.save(completedOrder);
         repository.save(createdOrder);
-        entityManager.flush();
-        entityManager.clear();
 
         // Act
         var loaded = repository.findAnyCreated();
@@ -92,8 +82,6 @@ public class OrderRepositoryIntegrationTest extends PostgresIntegrationTestBase 
         repository.save(secondAssignedOrder);
         repository.save(createdOrder);
         repository.save(completedOrder);
-        entityManager.flush();
-        entityManager.clear();
 
         // Act
         var loaded = repository.findAllAssigned();

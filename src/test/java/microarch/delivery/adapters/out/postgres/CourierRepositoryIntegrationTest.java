@@ -1,6 +1,5 @@
 package microarch.delivery.adapters.out.postgres;
 
-import jakarta.persistence.EntityManager;
 import microarch.delivery.core.domain.model.courier.AssignmentStatus;
 import microarch.delivery.core.domain.model.courier.Courier;
 import microarch.delivery.core.domain.model.kernel.Location;
@@ -11,14 +10,12 @@ import microarch.delivery.core.ports.OrderRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
-@Transactional
 public class CourierRepositoryIntegrationTest extends PostgresIntegrationTestBase {
 
     @Autowired
@@ -26,9 +23,6 @@ public class CourierRepositoryIntegrationTest extends PostgresIntegrationTestBas
 
     @Autowired
     OrderRepository orderRepository;
-
-    @Autowired
-    EntityManager entityManager;
 
     @Test
     void canAddCourierWithAssignment() {
@@ -43,8 +37,6 @@ public class CourierRepositoryIntegrationTest extends PostgresIntegrationTestBas
 
         // Act
         repository.save(courier);
-        entityManager.flush();
-        entityManager.clear();
         var loaded = repository.findById(courier.getId());
 
         // Assert
@@ -74,19 +66,14 @@ public class CourierRepositoryIntegrationTest extends PostgresIntegrationTestBas
         var courier = Courier.create("Petya", location).getValue();
         assertThat(courier.takeOrder(order).isSuccess()).isTrue();
         repository.save(courier);
-        entityManager.flush();
-        entityManager.clear();
 
         var courierToUpdate = repository.findById(courier.getId()).orElseThrow();
-        entityManager.clear();
         var assignmentId = courierToUpdate.getAssignments().get(0).getId();
         assertThat(courierToUpdate.moveTo(destination).isSuccess()).isTrue();
         assertThat(courierToUpdate.completeAssignment(assignmentId).isSuccess()).isTrue();
 
         // Act
         repository.update(courierToUpdate);
-        entityManager.flush();
-        entityManager.clear();
         var loaded = repository.findById(courier.getId());
 
         // Assert
@@ -108,8 +95,6 @@ public class CourierRepositoryIntegrationTest extends PostgresIntegrationTestBas
         var secondCourier = Courier.create("Vasya", secondLocation).getValue();
         repository.save(firstCourier);
         repository.save(secondCourier);
-        entityManager.flush();
-        entityManager.clear();
 
         // Act
         var loaded = repository.findById(secondCourier.getId());
