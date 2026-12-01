@@ -1,5 +1,12 @@
 package microarch.delivery.core.domain.model.courier;
 
+import jakarta.persistence.AttributeOverride;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Table;
 import libs.ddd.BaseEntity;
 import libs.errs.Error;
 import libs.errs.GeneralErrors;
@@ -12,14 +19,28 @@ import microarch.delivery.core.domain.model.kernel.Volume;
 
 import java.util.UUID;
 
+@Entity
+@Table(name = "assignments")
 @Getter
 public class Assignment extends BaseEntity<UUID> {
+
+    @Column(name = "order_id", nullable = false)
     private UUID orderId;
+
+    @Embedded
+    @AttributeOverride(
+            name = "value",
+            column = @Column(name = "volume", nullable = false)
+    )
     private Volume volume;
+
+    @Embedded
     private Location location;
+
+    @Enumerated(EnumType.STRING)
     private AssignmentStatus status;
 
-    private Assignment() {
+    protected Assignment() {
     }
 
     private Assignment(UUID orderId, Volume volume, Location location) {
