@@ -1,0 +1,26 @@
+package microarch.delivery.core.application.commands;
+
+import libs.errs.Error;
+import libs.errs.Guard;
+import libs.errs.Result;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import microarch.delivery.core.domain.model.kernel.Location;
+
+import java.util.UUID;
+
+@Getter
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+public class MoveCourierCommand {
+    private final UUID courierId;
+    private final Location location;
+
+    public static Result<MoveCourierCommand, Error> move(UUID courierId, Location location) {
+        var err = Guard.againstNullOrEmpty(courierId, "courierId");
+        if (err != null)
+            return Result.failure(err);
+
+        return Result.success(new MoveCourierCommand(courierId, location));
+    }
+}
