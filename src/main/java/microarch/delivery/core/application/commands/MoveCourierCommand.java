@@ -12,7 +12,7 @@ import java.util.UUID;
 
 @Getter
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-public class MoveCourierCommand {
+public final class MoveCourierCommand {
     private final UUID courierId;
     private final Location location;
 

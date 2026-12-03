@@ -9,7 +9,7 @@ import lombok.RequiredArgsConstructor;
 
 @Getter
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-public class CreateCourierCommand {
+public final class CreateCourierCommand {
     private final String name;
 
     public static Result<CreateCourierCommand, Error> create(String name) {
