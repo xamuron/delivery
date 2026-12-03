@@ -1,6 +1,5 @@
 package microarch.delivery.core.application.commands;
 
-import libs.ddd.DomainEventPublisher;
 import microarch.delivery.core.ports.OrderRepository;
 import org.junit.jupiter.api.Test;
 
@@ -15,7 +14,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 public class CreateOrderCommandHandlerTest {
     private final OrderRepository orderRepository = mock(OrderRepository.class);
-    private final DomainEventPublisher domainEventPublisher = mock(DomainEventPublisher.class);
 
     @Test
     void CreateOrderCommandHandler_ShouldBeSuccess_WhenParamsAreCorrect() {
