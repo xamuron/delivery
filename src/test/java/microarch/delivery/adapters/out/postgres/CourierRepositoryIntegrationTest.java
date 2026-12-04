@@ -70,7 +70,7 @@ public class CourierRepositoryIntegrationTest extends PostgresIntegrationTestBas
         var courierToUpdate = repository.findById(courier.getId()).orElseThrow();
         var assignmentId = courierToUpdate.getAssignments().get(0).getId();
         assertThat(courierToUpdate.moveTo(destination).isSuccess()).isTrue();
-        assertThat(courierToUpdate.completeAssignment(assignmentId).isSuccess()).isTrue();
+        assertThat(courierToUpdate.completeAssignment(order.getId()).isSuccess()).isTrue();
 
         // Act
         repository.update(courierToUpdate);
