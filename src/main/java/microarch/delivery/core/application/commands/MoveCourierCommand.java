@@ -1,6 +1,7 @@
 package microarch.delivery.core.application.commands;
 
 import libs.errs.Error;
+import libs.errs.GeneralErrors;
 import libs.errs.Guard;
 import libs.errs.Result;
 import lombok.AccessLevel;
@@ -20,6 +21,9 @@ public final class MoveCourierCommand {
         var err = Guard.againstNullOrEmpty(courierId, "courierId");
         if (err != null)
             return Result.failure(err);
+
+        if (location == null)
+            return Result.failure(GeneralErrors.valueIsRequired("location"));
 
         return Result.success(new MoveCourierCommand(courierId, location));
     }

@@ -13,8 +13,11 @@ import java.util.List;
 @Service
 public class GetNotCompletedOrdersQueryHandlerImpl implements GetNotCompletedOrdersQueryHandler {
 
-    @PersistenceContext
-    private EntityManager em;
+    private final EntityManager em;
+
+    public GetNotCompletedOrdersQueryHandlerImpl(EntityManager em) {
+        this.em = em;
+    }
 
     @Override
     @Transactional

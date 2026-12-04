@@ -96,7 +96,7 @@ public class CourierTest {
         var assignment = courier.getAssignments().get(0);
 
         // Act
-        var completion = courier.completeAssignment(assignment.getId());
+        var completion = courier.completeAssignment(firstOrder.getId());
         var result = courier.takeOrder(secondOrder);
 
         // Assert
@@ -119,11 +119,11 @@ public class CourierTest {
         var assignment = anotherCourier.getAssignments().get(0);
 
         // Act
-        var result = courier.completeAssignment(assignment.getId());
+        var result = courier.completeAssignment(order.getId());
 
         // Assert
         assertThat(result.isFailure()).isTrue();
-        assertThat(result.getError()).isEqualTo(GeneralErrors.notFound("assignment", assignment.getId()));
+        assertThat(result.getError()).isEqualTo(GeneralErrors.notFound("assignment by order id", order.getId()));
         assertThat(assignment.getStatus()).isEqualTo(AssignmentStatus.ASSIGNED);
     }
 

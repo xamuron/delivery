@@ -39,16 +39,9 @@ public class CompleteOrderCommandHandlerImpl implements CompleteOrderCommandHand
             return UnitResult.failure(Order.Errors.orderMustBeInAssignedStatusForComplete());
         }
 
-        var assignmentOpt = courier.getAssignments().stream()
-                .filter(assignment -> assignment.getOrderId().equals(order.getId()))
-                .findFirst();
-        if (assignmentOpt.isEmpty()) {
-            return UnitResult.failure(GeneralErrors.notFound("assignment", order.getId()));
-        }
-
-        var assignmentResult = courier.completeAssignment(assignmentOpt.get().getId());
-        if (assignmentResult.isFailure()) {
-            return UnitResult.failure(assignmentResult.getError());
+        var completeAssignmentResult = courier.completeAssignment(order.getId());
+        if (completeAssignmentResult.isFailure()) {
+            return UnitResult.failure(completeAssignmentResult.getError());
         }
 
         var orderResult = order.complete();
