@@ -93,18 +93,18 @@ public class Courier extends Aggregate<UUID> {
         return UnitResult.success();
     }
 
-    public UnitResult<Error> completeAssignment(UUID assignmentId) {
-        var error = Guard.againstNullOrEmpty(assignmentId, "assignmentId");
+    public UnitResult<Error> completeAssignment(UUID orderId) {
+        var error = Guard.againstNullOrEmpty(orderId, "orderId");
         if (error != null) {
             return UnitResult.failure(error);
         }
         for (Assignment assignment : assignments) {
-            if (assignment.getId().equals(assignmentId)) {
+            if (assignment.getOrderId().equals(orderId)) {
                 return assignment.completeAssignment(this.location);
             }
         }
 
-        return UnitResult.failure(GeneralErrors.notFound("assignment", assignmentId));
+        return UnitResult.failure(GeneralErrors.notFound("assignment by order id", orderId));
     }
 
     public UnitResult<Error> moveTo(Location location) {

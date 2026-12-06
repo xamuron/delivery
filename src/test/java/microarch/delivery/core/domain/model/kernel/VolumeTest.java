@@ -36,7 +36,7 @@ public class VolumeTest {
 
         // Assert
         assertThat(result.isFailure()).isTrue();
-        assertThat(result.getError()).isEqualTo(GeneralErrors.valueIsRequired("other"));
+        assertThat(result.getError()).isEqualTo(GeneralErrors.valueIsRequired("other volume"));
     }
 
     @ParameterizedTest
