@@ -1,0 +1,34 @@
+package microarch.delivery.adapters.in;
+
+import lombok.extern.slf4j.Slf4j;
+import microarch.delivery.core.application.commands.AssignOrderCommand;
+import microarch.delivery.core.application.commands.AssignOrderCommandHandler;
+import org.quartz.Job;
+import org.quartz.JobExecutionContext;
+
+@Slf4j
+public class AssignOrdersJob implements Job {
+    private final AssignOrderCommandHandler assignOrdersCommandHandler;
+
+    public AssignOrdersJob(AssignOrderCommandHandler assignOrdersCommandHandler) {
+        this.assignOrdersCommandHandler = assignOrdersCommandHandler;
+    }
+
+    @Override
+    public void execute(JobExecutionContext context) {
+        var result = assignOrdersCommandHandler.handle(new AssignOrderCommand());
+        if (result.isSuccess()) {
+            return;
+        }
+
+        var error = result.getError();
+        switch (error.getCode()) {
+            case "there.are.no.created.orders",
+                 "there.are.no.couriers",
+                 "there.are.no.free.couriers" ->
+                    log.debug("Назначение заказа не выполнено: {} ({})", error.getMessage(), error.getCode());
+            default ->
+                    log.warn("Ошибка назначения заказа: {} ({})", error.getMessage(), error.getCode());
+        }
+    }
+}
