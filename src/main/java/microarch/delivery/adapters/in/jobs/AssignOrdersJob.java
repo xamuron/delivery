@@ -1,4 +1,4 @@
-package microarch.delivery.adapters.in;
+package microarch.delivery.adapters.in.jobs;
 
 import lombok.extern.slf4j.Slf4j;
 import microarch.delivery.core.application.commands.AssignOrderCommand;

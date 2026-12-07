@@ -1,6 +1,6 @@
 package microarch.delivery.config;
 
-import microarch.delivery.adapters.in.AssignOrdersJob;
+import microarch.delivery.adapters.in.jobs.AssignOrdersJob;
 import org.quartz.JobBuilder;
 import org.quartz.JobDetail;
 import org.quartz.SimpleScheduleBuilder;
