@@ -3,10 +3,12 @@ package microarch.delivery.adapters.in.jobs;
 import lombok.extern.slf4j.Slf4j;
 import microarch.delivery.core.application.commands.AssignOrderCommand;
 import microarch.delivery.core.application.commands.AssignOrderCommandHandler;
+import org.quartz.DisallowConcurrentExecution;
 import org.quartz.Job;
 import org.quartz.JobExecutionContext;
 
 @Slf4j
+@DisallowConcurrentExecution
 public class AssignOrdersJob implements Job {
     private final AssignOrderCommandHandler assignOrdersCommandHandler;
 
