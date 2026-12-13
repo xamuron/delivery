@@ -1,5 +1,6 @@
 package microarch.delivery.core.application.commands;
 
+import libs.ddd.DomainEventPublisher;
 import libs.errs.Result;
 import microarch.delivery.core.domain.model.courier.Courier;
 import microarch.delivery.core.domain.model.kernel.Location;
@@ -27,6 +28,7 @@ public class AssignOrderCommandHandlerTest {
     private final OrderRepository orderRepository = mock(OrderRepository.class);
     private final CourierRepository courierRepository = mock(CourierRepository.class);
     private final OrderDispatcherService dispatcher = mock(OrderDispatcherService.class);
+    private final DomainEventPublisher domainEventPublisher = mock(DomainEventPublisher.class);
 
     @Test
     void shouldSaveOrderAndSelectedCourierWhenDispatchSucceeds() {
@@ -39,7 +41,7 @@ public class AssignOrderCommandHandlerTest {
         when(orderRepository.findAnyCreated()).thenReturn(Optional.of(order));
         when(courierRepository.findAll()).thenReturn(couriers);
         when(dispatcher.dispatch(order, couriers)).thenReturn(Result.success(courier));
-        var handler = new AssignOrderCommandHandlerImpl(orderRepository, courierRepository, dispatcher);
+        var handler = new AssignOrderCommandHandlerImpl(orderRepository, courierRepository, dispatcher, domainEventPublisher);
 
         // Act
         var result = handler.handle(new AssignOrderCommand());
@@ -54,7 +56,7 @@ public class AssignOrderCommandHandlerTest {
     void shouldReturnErrorWhenThereAreNoCreatedOrders() {
         // Arrange
         when(orderRepository.findAnyCreated()).thenReturn(Optional.empty());
-        var handler = new AssignOrderCommandHandlerImpl(orderRepository, courierRepository, dispatcher);
+        var handler = new AssignOrderCommandHandlerImpl(orderRepository, courierRepository, dispatcher, domainEventPublisher);
 
         // Act
         var result = handler.handle(new AssignOrderCommand());
@@ -77,7 +79,7 @@ public class AssignOrderCommandHandlerTest {
         when(orderRepository.findAnyCreated()).thenReturn(Optional.of(order));
         when(courierRepository.findAll()).thenReturn(couriers);
         when(dispatcher.dispatch(order, couriers)).thenReturn(Result.failure(error));
-        var handler = new AssignOrderCommandHandlerImpl(orderRepository, courierRepository, dispatcher);
+        var handler = new AssignOrderCommandHandlerImpl(orderRepository, courierRepository, dispatcher, domainEventPublisher);
 
         // Act
         var result = handler.handle(new AssignOrderCommand());

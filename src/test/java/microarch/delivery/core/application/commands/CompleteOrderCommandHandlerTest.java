@@ -1,5 +1,6 @@
 package microarch.delivery.core.application.commands;
 
+import libs.ddd.DomainEventPublisher;
 import microarch.delivery.core.domain.model.courier.Assignment;
 import microarch.delivery.core.domain.model.courier.AssignmentStatus;
 import microarch.delivery.core.domain.model.courier.Courier;
@@ -24,6 +25,7 @@ import static org.mockito.Mockito.when;
 public class CompleteOrderCommandHandlerTest {
     private final CourierRepository courierRepository = mock(CourierRepository.class);
     private final OrderRepository orderRepository = mock(OrderRepository.class);
+    private final DomainEventPublisher domainEventPublisher = mock(DomainEventPublisher.class);
 
     @Test
     void shouldCompleteOrderAndAssignmentWhenCourierIsNearby() {
@@ -37,7 +39,7 @@ public class CompleteOrderCommandHandlerTest {
         assertThat(order.assign().isSuccess()).isTrue();
         when(courierRepository.findById(courier.getId())).thenReturn(Optional.of(courier));
         when(orderRepository.findById(order.getId())).thenReturn(Optional.of(order));
-        var handler = new CompleteOrderCommandHandlerImpl(courierRepository, orderRepository);
+        var handler = new CompleteOrderCommandHandlerImpl(courierRepository, orderRepository, domainEventPublisher);
         var command = CompleteOrderCommand.create(courier.getId(), order.getId()).getValue();
 
         // Act
@@ -63,7 +65,7 @@ public class CompleteOrderCommandHandlerTest {
         assertThat(order.assign().isSuccess()).isTrue();
         when(courierRepository.findById(courier.getId())).thenReturn(Optional.of(courier));
         when(orderRepository.findById(order.getId())).thenReturn(Optional.of(order));
-        var handler = new CompleteOrderCommandHandlerImpl(courierRepository, orderRepository);
+        var handler = new CompleteOrderCommandHandlerImpl(courierRepository, orderRepository, domainEventPublisher);
         var command = CompleteOrderCommand.create(courier.getId(), order.getId()).getValue();
 
         // Act

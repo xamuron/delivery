@@ -16,6 +16,8 @@ import libs.errs.UnitResult;
 import lombok.Getter;
 import microarch.delivery.core.domain.model.kernel.Location;
 import microarch.delivery.core.domain.model.kernel.Volume;
+import microarch.delivery.core.domain.model.order.events.OrderAssignedDomainEvent;
+import microarch.delivery.core.domain.model.order.events.OrderCompletedDomainEvent;
 
 import java.util.UUID;
 
@@ -61,12 +63,14 @@ public class Order extends Aggregate<UUID> {
     public UnitResult<Error> assign() {
         if (this.status != OrderStatus.CREATED) return UnitResult.failure(Errors.orderMustBeInCreatedStatusForAssign());
         this.status = OrderStatus.ASSIGNED;
+        raiseDomainEvent(new OrderAssignedDomainEvent(getId()));
         return UnitResult.success();
     }
 
     public UnitResult<Error> complete() {
         if (this.status != OrderStatus.ASSIGNED) return UnitResult.failure(Errors.orderMustBeInAssignedStatusForComplete());
         this.status = OrderStatus.COMPLETED;
+        raiseDomainEvent(new OrderCompletedDomainEvent(getId()));
         return UnitResult.success();
     }
 
