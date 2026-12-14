@@ -1,15 +1,19 @@
 package microarch.delivery.adapters.out.kafka;
 
+import com.google.protobuf.Message;
 import libs.ddd.DomainEvent;
 import lombok.RequiredArgsConstructor;
 import microarch.delivery.core.domain.model.order.events.OrderAssignedDomainEvent;
 import microarch.delivery.core.domain.model.order.events.OrderCompletedDomainEvent;
 import microarch.delivery.core.ports.DomainEventProducer;
+import org.apache.kafka.clients.producer.ProducerRecord;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 import queues.order.events.OrderEventsProto;
 
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 import java.util.concurrent.ExecutionException;
 
 @Component
@@ -28,13 +32,13 @@ public class KafkaDomainEventProducer implements DomainEventProducer {
                     var integrationEvent = OrderEventsProto.OrderAssignedIntegrationEvent.newBuilder()
                             .setOrderId(e.getOrderId().toString())
                             .build();
-                    kafkaTemplate.send(topic, e.getOrderId().toString(), integrationEvent.toByteArray()).get();
+                    sendIntegrationEvent(e.getOrderId(), integrationEvent);
                 }
                 case OrderCompletedDomainEvent e -> {
                     var integrationEvent = OrderEventsProto.OrderCompletedIntegrationEvent.newBuilder()
                             .setOrderId(e.getOrderId().toString())
                             .build();
-                    kafkaTemplate.send(topic, e.getOrderId().toString(), integrationEvent.toByteArray()).get();
+                    sendIntegrationEvent(e.getOrderId(), integrationEvent);
                 }
                 default -> throw new IllegalArgumentException("Неизвестный тип доменного события: " + event.getClass().getName());
             }
@@ -44,5 +48,13 @@ public class KafkaDomainEventProducer implements DomainEventProducer {
         } catch (ExecutionException ex) {
             throw new RuntimeException("Не удалось отправить событие заказа в Kafka", ex);
         }
+    }
+
+    private void sendIntegrationEvent(UUID orderId, Message integrationEvent)
+            throws InterruptedException, ExecutionException {
+        var record = new ProducerRecord<>(topic, orderId.toString(), integrationEvent.toByteArray());
+        record.headers().add("eventType",
+                integrationEvent.getDescriptorForType().getFullName().getBytes(StandardCharsets.UTF_8));
+        kafkaTemplate.send(record).get();
     }
 }

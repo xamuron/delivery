@@ -5,6 +5,10 @@ import libs.ddd.DomainEvent;
 import libs.ddd.DomainEventPublisher;
 import microarch.delivery.core.ports.DomainEventProducer;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+
+import java.util.ArrayList;
 
 @Component
 public class DefaultDomainEventPublisher implements DomainEventPublisher {
@@ -16,11 +20,25 @@ public class DefaultDomainEventPublisher implements DomainEventPublisher {
 
     @Override
     public void publish(Iterable<? extends Aggregate<?>> aggregates) {
+        var events = new ArrayList<DomainEvent>();
         for (Aggregate<?> aggregate : aggregates) {
-            for (DomainEvent event : aggregate.getDomainEvents()) {
-                producer.produce(event);
-            }
+            events.addAll(aggregate.getDomainEvents());
             aggregate.clearDomainEvents();
+        }
+        if (events.isEmpty()) {
+            return;
+        }
+
+        Runnable publishEvents = () -> events.forEach(producer::produce);
+        if (TransactionSynchronizationManager.isActualTransactionActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    publishEvents.run();
+                }
+            });
+        } else {
+            publishEvents.run();
         }
     }
 }
