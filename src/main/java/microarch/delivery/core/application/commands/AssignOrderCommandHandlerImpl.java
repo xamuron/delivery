@@ -1,5 +1,6 @@
 package microarch.delivery.core.application.commands;
 
+import libs.ddd.DomainEventPublisher;
 import libs.errs.Error;
 import libs.errs.UnitResult;
 import microarch.delivery.core.domain.services.OrderDispatcherService;
@@ -8,17 +9,22 @@ import microarch.delivery.core.ports.OrderRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 public class AssignOrderCommandHandlerImpl implements AssignOrderCommandHandler {
     private final OrderRepository orderRepository;
     private final CourierRepository courierRepository;
     private final OrderDispatcherService orderDispatcherService;
+    private final DomainEventPublisher domainEventPublisher;
 
     public AssignOrderCommandHandlerImpl(OrderRepository orderRepository, CourierRepository courierRepository,
-                                         OrderDispatcherService orderDispatcherService) {
+                                         OrderDispatcherService orderDispatcherService,
+                                         DomainEventPublisher domainEventPublisher) {
         this.orderRepository = orderRepository;
         this.courierRepository = courierRepository;
         this.orderDispatcherService = orderDispatcherService;
+        this.domainEventPublisher = domainEventPublisher;
     }
 
     @Override
@@ -38,6 +44,7 @@ public class AssignOrderCommandHandlerImpl implements AssignOrderCommandHandler 
 
         courierRepository.update(dispatchResult.getValue());
         orderRepository.update(order);
+        domainEventPublisher.publish(List.of(order));
         return UnitResult.success();
     }
 
