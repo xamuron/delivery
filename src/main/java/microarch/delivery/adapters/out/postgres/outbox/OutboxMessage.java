@@ -41,6 +41,9 @@ public class OutboxMessage {
     @Column(name = "processed_on_utc")
     private Instant processedOnUtc;
 
+    @Column(name = "next_attempt_on_utc")
+    private Instant nextAttemptOnUtc;
+
     public OutboxMessage(@NonNull UUID id, String eventType, String aggregateId, String aggregateType,
                          String payload, @NonNull Instant occurredOnUtc) {
         var error = Guard.combine(
@@ -61,5 +64,9 @@ public class OutboxMessage {
 
     public void markAsProcessed() {
         this.processedOnUtc = Instant.now();
+    }
+
+    public void scheduleRetry() {
+        this.nextAttemptOnUtc = Instant.now().plusSeconds(5);
     }
 }

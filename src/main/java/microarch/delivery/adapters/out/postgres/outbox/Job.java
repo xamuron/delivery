@@ -27,10 +27,11 @@ public class Job {
                 producer.produce(event);
 
                 message.markAsProcessed();
-                jpa.save(message);
             } catch (Exception ex) {
+                message.scheduleRetry();
                 log.error("Не удалось опубликовать сообщение Outbox {}", message.getId(), ex);
             }
+            jpa.save(message);
         }
     }
 }

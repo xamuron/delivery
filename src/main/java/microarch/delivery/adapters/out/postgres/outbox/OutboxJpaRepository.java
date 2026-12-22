@@ -14,10 +14,12 @@ public interface OutboxJpaRepository extends JpaRepository<OutboxMessage, UUID> 
                    aggregate_type,
                    payload,
                    occurred_on_utc,
-                   processed_on_utc
+                   processed_on_utc,
+                   next_attempt_on_utc
             FROM outbox
             WHERE processed_on_utc IS NULL
-            ORDER BY occurred_on_utc
+              AND (next_attempt_on_utc IS NULL OR next_attempt_on_utc <= CURRENT_TIMESTAMP)
+            ORDER BY COALESCE(next_attempt_on_utc, occurred_on_utc), occurred_on_utc
             LIMIT 20
             """, nativeQuery = true)
     List<OutboxMessage> findUnprocessedMessages();
