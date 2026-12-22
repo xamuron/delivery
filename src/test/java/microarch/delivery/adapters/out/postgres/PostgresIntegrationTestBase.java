@@ -24,7 +24,7 @@ public abstract class PostgresIntegrationTestBase {
 
     @AfterEach
     void cleanDatabase() {
-        jdbcTemplate.execute("TRUNCATE TABLE assignments, couriers, orders");
+        jdbcTemplate.execute("TRUNCATE TABLE outbox, assignments, couriers, orders");
     }
 
     @DynamicPropertySource
